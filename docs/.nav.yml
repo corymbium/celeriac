@@ -1,32 +1,10 @@
 nav:
   - Celeriac: index.md
 
-  - Get started:
-      - get-started/index.md
-      - Installation: get-started/installation.md
-      - Quickstart: get-started/quickstart.md
+  - Get started: get-started/index.md
 
-  - Guides:
-      - guides/index.md
-#      - Configuration: guides/configuration.md
-      - Integrations:
-          - guides/integrations/index.md
-          - NATS: guides/integrations/nats.md
-          - Webhooks: guides/integrations/webhooks.md
-#              - Overview: guides/integrations/webhooks/index.md
-#              - Definitions: guides/integrations/webhooks/definitions.md
-#              - Templates: guides/integrations/webhooks/templates.md
-#      - Operations:
-#          - Docker: guides/operations/docker.md
-#          - Troubleshooting: guides/operations/troubleshooting.md
+  - Guides: guides/index.md
 
   - Reference: reference/index.md
-#      - CLI: reference/cli.md
-#      - Environment Variables: reference/environment-variables.md
-#      - Events: reference/events.md
-#      - Webhook Configuration: reference/webhooks.md
 
   - Development: development/index.md
-#      - Architecture: development/architecture.md
-#      - Development Setup: development/setup.md
-#      - Contributing: development/contributing.md

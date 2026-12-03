@@ -6,7 +6,7 @@ site_author = "Andriy Kovalchuk"
 
 copyright = "Copyright &copy; 2026 Andriy Kovalchuk"
 
-repo_url = https://github.com/corymbium/celeriac
+repo_url = "https://github.com/corymbium/celeriac"
 # repo_name = "user/repo"
 # edit_uri = "edit/main/docs/"
 
