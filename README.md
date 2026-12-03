@@ -2,9 +2,19 @@
 
 *A lightweight event bridge for [Celery](https://docs.celeryq.dev/).*
 
-Documentation: https://corymbium.github.io/celeriac/
+[![Documentation](https://img.shields.io/badge/docs-Zensical-blue)](https://corymbium.github.io/celeriac/)
+[![License](https://img.shields.io/github/license/corymbium/celeriac)](LICENSE)
 
-Source Code: https://github.com/corymbium/celeriac
+> [!WARNING]
+> **Celeriac is currently in alpha and under active development.**
+> Features and APIs may change, and some functionality may not work as expected.
+
+---
+
+**Documentation:** [corymbium.github.io/celeriac](https://corymbium.github.io/celeriac/)  
+**Source code:** [github.com/corymbium/celeriac](https://github.com/corymbium/celeriac)
+
+---
 
 ## What is Celeriac?
 
