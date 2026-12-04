@@ -11,6 +11,9 @@ async def create_nats_client(settings: NATSSettings) -> NATSClient:
     """Create and connect an authenticated NATS client."""
     from nats.client import connect
 
+    if settings.url is None:
+        raise ValueError("NATS URL must be configured")
+
     if settings.credentials_file is not None:
         return await connect(
             settings.url,

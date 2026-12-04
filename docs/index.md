@@ -8,7 +8,6 @@
 !!! warning "Alpha software"
     Celeriac is under active development. Features and APIs may change,
     and some functionality may not work as expected.
-    Use it with caution in production environments.
 
 ---
 

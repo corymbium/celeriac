@@ -8,8 +8,12 @@ from pydantic import ValidationError
 from celeriac.integrations.webhooks.models import WebhookDefinition
 
 
-def load_environment(webhooks_env_file: Path | None = None) -> dict[str, str]:
-    """Load dotenv values, with process environment taking precedence."""
+def load_environment(
+    webhooks_env_prefix: str,
+    webhooks_env_file: Path | None = None,
+) -> dict[str, str]:
+    """Load environment variables available to webhook templates."""
+
     values: dict[str, str] = {}
 
     if webhooks_env_file is not None and webhooks_env_file.is_file():
@@ -19,8 +23,14 @@ def load_environment(webhooks_env_file: Path | None = None) -> dict[str, str]:
             if value is not None
         })
 
+    # Actual process environment takes precedence over the env file.
     values.update(os.environ)
-    return values
+
+    return {
+        key.removeprefix(webhooks_env_prefix): value
+        for key, value in values.items()
+        if key.startswith(webhooks_env_prefix)
+    }
 
 
 def load_webhook_definitions(directory: Path) -> list[WebhookDefinition]:

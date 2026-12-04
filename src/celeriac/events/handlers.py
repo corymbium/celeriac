@@ -18,7 +18,13 @@ class EventHandler(Protocol):
 class LoggingEventHandler:
     """Log Celeriac events."""
 
+    def __init__(self, ignored_event_types: set[str] | None = None) -> None:
+        self.ignored_event_types = ignored_event_types or set()
+
     async def handle(self, event: CeleriacEvent) -> None:
+        if event.type in self.ignored_event_types:
+            return
+
         logger.info(
             "Celery event: type=%s task=%s task_id=%s worker=%s fields=%s",
             event.type,

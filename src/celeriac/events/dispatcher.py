@@ -8,7 +8,6 @@ from celeriac.events.models import CeleriacEvent
 logger = logging.getLogger(__name__)
 
 EventQueue = asyncio.Queue[CeleriacEvent | None]
-DEFAULT_HANDLER_QUEUE_SIZE = 1000
 
 
 async def _run_handler(
@@ -38,7 +37,7 @@ async def dispatch_events(
     queue: EventQueue,
     handlers: list[EventHandler],
     queue_slots: BoundedSemaphore,
-    queue_size: int = DEFAULT_HANDLER_QUEUE_SIZE,
+    queue_size: int,
 ) -> None:
     """Fan out events to independent, bounded handler queues."""
     handler_queues: list[tuple[EventHandler, EventQueue, int]] = []

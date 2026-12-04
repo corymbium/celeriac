@@ -1,7 +1,14 @@
 from pathlib import Path
 from typing import Self
 
-from pydantic import BaseModel, ConfigDict, NonNegativeInt, SecretStr, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    NonNegativeInt,
+    SecretStr,
+    model_validator,
+)
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -49,9 +56,16 @@ class Settings(BaseSettings):
     )
 
     heartbeat_log_interval: NonNegativeInt = 0
+    ignored_log_event_types: set[str] = Field(
+        default_factory=lambda: {"worker-heartbeat"}
+    )
+
+    event_queue_size: int = Field(default=1000, gt=0)
+    handler_queue_size: int = Field(default=1000, gt=0)
 
     webhooks_dir: Path | None = None
-    webhooks_env_file: Path | None = None
+    webhooks_env_prefix: str = "CELERIAC_WEBHOOKS_ENV__"
+    webhooks_env_file: Path | None = Path(".env")
 
     nats: NATSSettings | None = None
 

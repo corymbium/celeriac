@@ -98,19 +98,32 @@ class TestSettings:
         settings = Settings(_env_file=None)
 
         assert settings.heartbeat_log_interval == 0
+        assert settings.ignored_log_event_types == {"worker-heartbeat"}
+        assert settings.event_queue_size == 1000
         assert settings.webhooks_dir is None
-        assert settings.webhooks_env_file is None
+        assert settings.webhooks_env_prefix == "CELERIAC_WEBHOOKS_ENV__"
+        assert settings.webhooks_env_file == Path(".env")
         assert settings.nats is None
 
     def test_custom_values(self):
         settings = Settings(
             heartbeat_log_interval=30,
+            ignored_log_event_types={"worker-heartbeat", "task-received"},
+            event_queue_size=500,
             webhooks_dir=Path("/etc/celeriac/webhooks"),
+            webhooks_env_prefix="MY_APP_WEBHOOKS_",
             webhooks_env_file=Path("/etc/celeriac/webhooks.env"),
+            _env_file=None,
         )
 
         assert settings.heartbeat_log_interval == 30
+        assert settings.ignored_log_event_types == {
+            "worker-heartbeat",
+            "task-received",
+        }
+        assert settings.event_queue_size == 500
         assert settings.webhooks_dir == Path("/etc/celeriac/webhooks")
+        assert settings.webhooks_env_prefix == "MY_APP_WEBHOOKS_"
         assert settings.webhooks_env_file == Path(
             "/etc/celeriac/webhooks.env"
         )
@@ -137,11 +150,24 @@ class TestSettings:
             "CELERIAC_WEBHOOKS_DIR",
             "/etc/celeriac/webhooks",
         )
+        monkeypatch.setenv(
+            "CELERIAC_WEBHOOKS_ENV_PREFIX",
+            "CUSTOM_WEBHOOKS_",
+        )
+        monkeypatch.setenv(
+            "CELERIAC_IGNORED_LOG_EVENT_TYPES",
+            '["worker-heartbeat", "task-received"]',
+        )
 
         settings = Settings(_env_file=None)
 
         assert settings.heartbeat_log_interval == 60
         assert settings.webhooks_dir == Path("/etc/celeriac/webhooks")
+        assert settings.webhooks_env_prefix == "CUSTOM_WEBHOOKS_"
+        assert settings.ignored_log_event_types == {
+            "worker-heartbeat",
+            "task-received",
+        }
 
     def test_nested_nats_environment_variables(self, monkeypatch):
         monkeypatch.setenv(

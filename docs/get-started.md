@@ -46,7 +46,7 @@ def hello():
 Start Redis as a container and make it available on localhost:6379:
 
 ```bash
-docker run -d --name celeriac-redis -p 6379:6379 redis:alpine
+docker run -d --name demo-redis -p 6379:6379 redis:alpine
 ```
 
 Your Celery application is now ready. Make sure Redis is running before continuing.
@@ -91,6 +91,12 @@ Install Celeriac with NATS support:
 
 ```bash
 pip install 'celeriac[nats]'
+```
+
+For a local demo, you can start a NATS server using the official Docker image:
+
+```bash
+docker run -d --name demo-nats -p 4222:4222 nats:latest
 ```
 
 Configure the connection using environment variables:

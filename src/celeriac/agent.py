@@ -24,8 +24,6 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-EVENT_QUEUE_SIZE = 1000
-
 
 class Agent:
     def __init__(
@@ -88,8 +86,27 @@ class Agent:
         if not definitions:
             return []
 
-        environment = load_environment(self.settings.webhooks_env_file)
-        renderer = WebhookTemplateRenderer()
+        environment = load_environment(
+            self.settings.webhooks_env_prefix,
+            self.settings.webhooks_env_file,
+        )
+        renderer = WebhookTemplateRenderer(
+            env_prefix=self.settings.webhooks_env_prefix,
+        )
+        
+        for definition in definitions:
+            try:
+                renderer.validate(definition, environment)
+            except Exception as exc:
+                logger.error(
+                    "Invalid webhook configuration %r: %s",
+                    definition.name,
+                    exc,
+                )
+                raise ValueError(
+                    f"Invalid webhook configuration {definition.name!r}: {exc}"
+                ) from exc
+        
         self.webhook_client = httpx.AsyncClient(
             timeout=10.0,
             follow_redirects=False,
@@ -160,17 +177,19 @@ class Agent:
         listener: CeleryEventListener | None = None
         listener_task: asyncio.Task[None] | None = None
         dispatcher_task: asyncio.Task[None] | None = None
-        queue: asyncio.Queue[CeleriacEvent | None] = asyncio.Queue(
-            maxsize=EVENT_QUEUE_SIZE
+        queue = asyncio.Queue[CeleriacEvent | None](
+            maxsize=self.settings.event_queue_size
         )
 
         try:
-            handlers: list[EventHandler] = [LoggingEventHandler()]
+            handlers: list[EventHandler] = [
+                LoggingEventHandler(self.settings.ignored_log_event_types)
+            ]
             if self.nats_client is not None:
                 handlers.append(NatsEventHandler(self.nats_client))
             handlers.extend(self._create_webhook_handlers())
 
-            queue_slots = BoundedSemaphore(EVENT_QUEUE_SIZE)
+            queue_slots = BoundedSemaphore(self.settings.event_queue_size)
             loop = asyncio.get_running_loop()
 
             def enqueue_event(event: CeleriacEvent) -> None:
@@ -196,7 +215,12 @@ class Agent:
             listener = CeleryEventListener(self.celery_app, enqueue_event)
 
             dispatcher_task = asyncio.create_task(
-                dispatch_events(queue, handlers, queue_slots),
+                dispatch_events(
+                    queue,
+                    handlers,
+                    queue_slots,
+                    self.settings.handler_queue_size,
+                ),
                 name="celeriac-event-dispatcher",
             )
             listener_task = asyncio.create_task(
