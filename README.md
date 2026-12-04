@@ -43,7 +43,7 @@ Install Celeriac using your preferred Python package manager, then start the age
 ### Using uv
 
 ```bash
-uv add celeriac
+uv add corymbium-celeriac
 
 uv run celeriac --app myproject.celery:app agent
 ```
@@ -51,7 +51,7 @@ uv run celeriac --app myproject.celery:app agent
 ### Using pip
 
 ```bash
-pip install celeriac
+pip install corymbium-celeriac
 
 celeriac --app myproject.celery:app agent
 ```
