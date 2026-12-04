@@ -1,6 +1,6 @@
 [project]
 name = "corymbium-celeriac"
-version = "0.0.1a1"
+version = "0.1.0a2"
 description = "Lightweight event bridge for Celery"
 readme = "README.md"
 requires-python = ">=3.15"
