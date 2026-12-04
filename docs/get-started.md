@@ -9,7 +9,7 @@ Let's get it running.
 Install the core package:
 
 ```bash
-pip install celeriac
+pip install --pre corymbium-celeriac
 ```
 
 Celeriac works without any additional integration dependencies. You can add optional integrations whenever you need them.
