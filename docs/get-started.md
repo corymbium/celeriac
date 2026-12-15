@@ -90,7 +90,7 @@ Celeriac supports optional integrations. Install only what you need.
 Install Celeriac with NATS support:
 
 ```bash
-pip install 'celeriac[nats]'
+pip install --pre 'corymbium-celeriac[nats]'
 ```
 
 For a local demo, you can start a NATS server using the official Docker image:
@@ -102,7 +102,7 @@ docker run -d --name demo-nats -p 4222:4222 nats:latest
 Configure the connection using environment variables:
 
 ```bash
-CELERIAC_NATS__URL=nats://localhost:4222
+export CELERIAC_NATS__URL=nats://localhost:4222
 ```
 
 Start the agent as before:
@@ -124,44 +124,63 @@ NATS authentication is also supported through credentials files, tokens, or user
 
 See [NATS Integration](guides/nats.md) for authentication and configuration details.
 
+
 ### HTTP webhooks
 
 Install webhook support:
 
 ```bash
-pip install 'celeriac[webhooks]'
+pip install --pre 'corymbium-celeriac[webhooks]'
 ```
 
-By default, Celeriac looks for webhook definitions in `celeriac/webhooks/`.
+Create a directory for webhook templates and set `CELERIAC_WEBHOOKS_DIR` to its path:
 
-Create `celeriac/webhooks/notifications.yaml`:
+```bash
+mkdir -p webhooks
+export CELERIAC_WEBHOOKS_DIR="${PWD}/webhooks"
+```
+
+### Configure webhook templates
+
+Create a webhook template at `webhooks/notifications.yaml`:
 
 ```yaml
 name: task-notifications
 
 events:
+  - task-started
   - task-succeeded
   - task-failed
 
 vars:
-  endpoint: https://example.com/webhooks/celery
+  endpoint: {{ env.WEBHOOK_URL }}
+  token: {{ env.WEBHOOK_TOKEN }}
 
 request:
   method: POST
   url: "{{ vars.endpoint }}"
   headers:
-    Authorization: "Bearer {{ env.WEBHOOK_TOKEN }}"
+    Authorization: "Bearer {{ vars.token }}"
   payload:
     event: "{{ event.type }}"
     task: "{{ event.task_name }}"
     task_id: "{{ event.task_id }}"
 ```
 
-Set your environment variables in `.env`:
+Configure the environment variables used by your templates:
 
-```dotenv
-WEBHOOK_TOKEN=your-secret-token
+```bash
+export CELERIAC_WEBHOOKS_ENV__WEBHOOK_URL="https://example.com/webhooks"
+export CELERIAC_WEBHOOKS_ENV__WEBHOOK_TOKEN="your-secret-token"
 ```
+
+!!! note "Template environment variables"
+
+    Only environment variables prefixed with `CELERIAC_WEBHOOKS_ENV__` are exposed to webhook templates through the `env` namespace.
+
+    This prefix-based approach provides a simple allowlist: templates can access explicitly exposed variables without having access to the entire process environment.
+
+    For example, `CELERIAC_WEBHOOKS_ENV__WEBHOOK_URL` is available in templates as `env.WEBHOOK_URL`.
 
 Restart the agent. Celeriac will automatically discover the definition and register the webhook.
 
